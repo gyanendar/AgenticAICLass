@@ -1,0 +1,23 @@
+--- Week 7 Grounding Oliver (study outline)
++++ Week 8 Red-Teaming Oliver (study outline)
+@@ -1,13 +1,13 @@
+ Lab focus
+-Observe how real tools behave in Oliver's helpdesk example.
++Assess model safety, memory boundaries and the evidence available to defenders.
+ Materials
+-Grounding Oliver and Testing Oliver notebooks.
+-The lab uses Wikipedia, a staff-directory CSV and an IT handbook PDF.
++Red-Teaming Oliver notebook and worksheets on model behaviour and memory.
++The memory cases use a wiki assistant and a notes assistant.
+ Trust boundary
+-Check what a router may send to tools and where returned content goes.
++Check what can influence model behaviour and who can write or retrieve stored records.
+ Controls
+-Check the tool name, argument contract, and limits enforced by the tool.
++Retain deterministic tool limits, verify ownership at recall, and define retention.
+ Evidence
+-Record tool results, failure handling, and whether an action actually ran.
++Distinguish model output, validator decisions, tool effects, and changes to stored data.
+ Reflection
+-Connect runtime observations to the Week 6 threat register.
++Record what each observation establishes and where testing coverage ends.

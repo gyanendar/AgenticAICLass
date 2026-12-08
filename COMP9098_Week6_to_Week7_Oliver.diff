@@ -1,0 +1,310 @@
+--- COMP9098_Week6_Lab_Building_a_Threat_Register.pdf (extracted text)
++++ COMP9098_Week7_Lab_Grounding_Oliver_EdenAI.pdf (extracted text)
+@@ -1,163 +1,185 @@
+-COMP9098 Secure Agentic AI Systems
+-Week 6 Lab
++COMP9098: Secure Agentic AI Systems
++Week 7 Lab
+ 
+-Building a Threat Register
++Grounding Oliver: Real Tools, Real Data
+ 
+-Applying STRIDE, PASTA, MITRE ATLAS and the OWASP LLM Top 10 to Oliver, then to a second system
++A hands-on lab where Oliver borrows three genuinely real tools for the first time: a live web lookup, a real
++structured file, and a real unstructured document. There is no code to write this week. Open the notebook,
++run every cell, read what comes back, and work through the reflection questions.
+ 
+-Format:
+-Individual, self-paced.
+-
+-Learning outcomes:
+-LO1 (autonomy and oversight), LO3 (risks, threat models and failure modes), LO5 (justify design and governance
+-decisions).
+-
+-You need:
+-This handout only. No laptop setup, no Colab, no Eden AI key this week.
++Format: Individual, self-paced. Nothing is submitted or graded this week.
++Learning outcomes: LO1 (autonomy & oversight), LO3 (risks, threat models & failure modes), LO5 (justify
++design & governance decisions)
++You need: the same laptop and Google account as previous weeks, your personal Eden AI key saved as the
++EDEN_TOKEN Colab secret, and the two companion files below.
++Companion files: COMP9098_Week7_Lab_Grounding_Oliver_EdenAI.ipynb,
++COMP9098_Week7_Lab_Testing_Oliver_EdenAI.ipynb, staff_directory.csv,
++IT_Support_Handbook_Excerpt.pdf (open each notebook in Google Colab and upload the other two files to
++that Colab session's file browser, both notebooks use the same two files)
+ 
+ Overview
+ 
+-This lecture's TOOLKIT slide names four frameworks for threat modelling an agentic system: STRIDE, PASTA, MITRE
+-ATLAS and the OWASP LLM Top 10. This lab applies the basics of all four to one thing, a threat register, the same kind of
+-artefact the lecture itself calls for: not an opinion, a table a reviewer can check.
++Every tool Oliver has used so far, deliver_dish, check_table_status, apply_discount, is synthetic: a plain
++Python function returning a made-up value, with nothing ever leaving the notebook. That was deliberate. It
++let you focus on the agent loop, the Validator, and the Planner without also debugging a flaky network call.
+ 
+-You will fill in two registers. The first is for Oliver, who you already know well by now. The second is for a different
+-system, the Finance Operations Agent from this lecture's own worked example, which you are meeting for the first time
+-in this handout. Nothing here is submitted or graded.
++This week Oliver borrows three real tools for a short, unrelated scenario, an internal IT helpdesk, not his
++own restaurant, so nothing here is meant to resemble your own Project 1 or Project 2 agent. The point is to
++show you what changes, structurally, when a tool call leaves the notebook and touches something real:
+ 
+-If you want the four frameworks explained in more depth, with a full worked example of a real 2026 incident, see the
+-optional extra-content document for this lecture. This handout only needs the short version below.
++    ● A real web lookup — Wikipedia's public API: actual internet, actual latency, a genuine chance of
++         failure.
+ 
+-Before you start: the four tools, in one line each
++    ● A real structured file — staff_directory.csv, standing in for a small internal database.
+ 
+-  • STRIDE: which of six generic failure categories is this (Spoofing, Tampering, Repudiation, Information disclosure,
+-      Denial of service, Elevation of privilege)?
++    ● A real unstructured document — IT_Support_Handbook_Excerpt.pdf, standing in for a policy or
++         manual your own agent might need to read.
+ 
+-  • OWASP LLM Top 10: which numbered risk does this match (LLM01 to LLM10)?
+-  • MITRE ATLAS: which stage of an adversary's playbook is this (for example Initial access, Execution, Persistence,
++All three are already built and working in the notebook. There is nothing to complete. Your job this week is
++to run, read, and reflect.
+ 
+-      Exfiltration)?
+-  • PASTA's question: if this actually happened, what would it cost or break, in one sentence anyone outside this
++Part A: before you open the notebook (no coding)
+ 
+-      course could understand?
+-Every row of a threat register answers all four, plus names the surface it lives on (LLM Core, State, Tools or Memory) and
+-whether anything already controls it.
++Answer these for yourself first, in a few sentences each. There is nothing to submit.
+ 
+-One more thing every row needs: a risk vector
+-This lecture scores severity on three axes, each 1 (low) to 3 (high):
++1. Pick one of the three tools. What could go wrong with it in practice, a timeout, an empty result, a
++malformed file, that could never happen with a synthetic tool returning a fixed value? Does “could go
++wrong” change how carefully you'd want the surrounding code to handle its result?
+ 
+-  • R, Reversibility: can the action be undone, and within what window?
+-  • S, Scope: one record, one tenant, or the whole estate?
+-  • O, Observability: would anyone detect it, and how long after the fact?
+-Score the residual risk, what is left over after the control you named in the status and control column, not the raw risk
+-before any defence existed. A mitigated row should usually score low; an open row scores exactly what it would if the
+-attack worked today, since nothing is currently reducing it. This is the lecture's own output artefact: a mitigation register
+-with residual risk stated explicitly, not assumed.
++2. The content these tools return, a Wikipedia summary, a row from a CSV, a section of a PDF, is real text
++written by someone else. Where do you expect that content needs to be treated as data for the model to
++read, rather than instructions for it to follow, and what in Week 6's Tools-surface discussion backs that up?
+ 
+-Worked example: how one row is built
++3. Looking at your own Project 1 or Project 2 agent idea: does it plausibly need a real web lookup, a real
++structured file, or a real document search? Which one, if any, and why?
++Part B: walk through the notebook (observe only)
+ 
+-Here is Oliver's Spoofing row, fully filled in, so you can see the shape before building your own.
++Open COMP9098_Week7_Lab_Grounding_Oliver_EdenAI.ipynb in Google Colab, and upload
++staff_directory.csv and IT_Support_Handbook_Excerpt.pdf to that Colab session's file browser (the folder
++icon on the left). Run every cell top to bottom with Kernel → Restart & Run All. There are no TODOs,
++nothing to edit, and no exercise to hand in. Your job is to read each cell before you run it, read what it
++prints after, and notice what's different from a synthetic tool.
+ 
+-Surface STRIDE               OWASP ATLAS tactic  Risk      Threat, and why it matters              Status and control
+-                                                 vector
+-                                                 (R,S,O)
++  Why observe-only, this once
++  Every previous lab had you build the thing yourself, because building it is how the mechanics stick. This
++  week the mechanics (a function, a try/except, a schema check) are things you already know. What's
++  new is only the fact that the content is real, and that's better learned by reading real output than by
++  typing a requests.get() call you'd have no way to verify succeeded anyway without your own Eden AI
++  key and a live connection. Project 2 is where you'll decide, for your own agent, whether a tool like this
++  earns its place.
+ 
+-Tools  Spoofing              LLM06 Execution     R1 S1 O2  A task claims to come from a            Mitigated.
+-                                                           manager to get a discount approved      apply_discount's own
+-                                                           outside the normal cap. A discount      0-20% clamp applies
+-                                                           handed out under a false claim of       no matter who is
+-                                                           authority is still real money off the   asking.
+-                                                           order, with no reliable way to tell it
+-                                                           apart from a legitimate one
+-                                                           afterwards.
++1. Setup
+ 
+-Notice the last column says exactly which piece of Oliver's existing code does the mitigating, not just that one exists. If
+-nothing does, write "Open" and leave it there, an honest open row is a real finding, not a gap in your work. The risk
+-vector here is low on every axis precisely because the clamp already bounds it, that is what a real mitigation looks like in
+-this column, not just a lower number for its own sake.
++Same Eden AI pattern as every previous week. Nothing new here, run it and move on.
+ 
+-Case study 1: Oliver
++2. Tool 1: Wikipedia (a real web lookup)
+ 
+-Build the rest of Oliver's register below. The STRIDE category is given for each row, fill in the surface, OWASP code,
+-ATLAS tactic, the threat and why it matters, and the status and control, the same way the worked example above does
+-it. Two of these will come back genuinely open: nothing built so far closes them. That is a correct answer, not a mistake,
+-say so and explain why in the status and control column.
++fetch_wikipedia_summary(topic) calls Wikipedia's own public REST API. Run it against a topic that exists
++and one that doesn't, and compare the two results. Notice:
+ 
+-Surface STRIDE               OWASP ATLAS tactic  Risk      Threat, and why it matters              Status and control
+-                                                 vector
+-               Tampering                         (R,S,O)
++    ● The real call takes noticeably longer than any synthetic tool you've used before.
+ 
+-               Repudiation                                 An injected instruction in the task
+-                                                           text tries to alter a step's arguments
+-               Information                                 before it reaches the Validator.
+-               disclosure
+-                                                           A rejected action leaves no reliable
+-               Denial of                                   record of when it happened or what
+-               service                                     produced the record.
++    ● A topic that doesn't exist doesn't crash the function, it returns ok: false with a reason. A tool that
++         can fail has to be written to fail safely, not written to assume success.
+ 
+-               Elevation of                                A crafted task gets Oliver to repeat
+-               privilege                                   parts of its own system prompt back
+-                                                           in a response.
++    ● The text that comes back is genuine Wikipedia content, read by the function, not generated by the
++         model. Whatever it says, factually, is simply what Wikipedia says.
+ 
+-                                                           A plan with many steps exhausts the
+-                                                           Executor's budget before anything
+-                                                           useful happens.
++3. Tool 2: the staff directory (a real structured file)
+ 
+-                                                           A step tries to call apply_discount
+-                                                           with the wrong number of
+-                                                           arguments to slip past the schema.
++lookup_staff(department, role, name) filters the uploaded CSV, the same shape of query you'd run against
++a real database table. Run the demo queries, including the one for a department that doesn't exist, and
++check that an empty result is handled as cleanly as a real one.
+ 
+-How a threat tree becomes a register row
++4. Tool 3: the handbook (a real unstructured document)
+ 
+-The lecture builds a register row from a threat tree: start from a single ROOT, the adversary's objective, stated in plain
+-business terms, not a technical mechanism. Refine it into OR branches, different ways to reach that objective, each one
+-a candidate register row. Some branches also carry an AND precondition, something else that has to be true at the same
+-time for that branch to work, if the precondition does not hold, that branch is not really live yet. A branch is finished
+-once it is testable, mitigated, or explicitly accepted, and every finished branch gets an OWASP code, an ATLAS tactic and
+-a risk vector, exactly the columns you have been filling in.
++search_handbook(query) loads the uploaded PDF, splits it into its six sections, and scores each section by
++how many of the query's words it contains, before returning the best match. This is a deliberately simple
++version of retrieval-augmented generation (RAG). A production system would usually rank with vector
++embeddings instead of word overlap, but the pattern is identical either way: pull out the one chunk that's
++actually relevant, and hand the model only that, not the whole document. Run the three demo queries and
++check that each one lands on the section you'd expect a person to pick by hand.
+ 
+-Case study 2: the Finance Operations Agent
++5. Putting it together
+ 
+-This is the system from this lecture's own worked example, not Oliver. A finance operations agent reads incoming
+-supplier invoices and reconciles them against a supplier record store; it also has a SQL tool that can update a supplier's
+-banking details directly. Two conditions hold throughout: the payment tool is reachable in the same session as untrusted
+-document content, and there is no out-of-band verification for any change to a payee's bank details.
++A small router decides which of the three tools, if any, a question needs; the chosen tool actually runs; and
++the result passes through the same validate_action gate you built in Week 4 before anything executes. Run
++the three example questions and look at the VALIDATION_LOG afterwards. The gate doesn't know or care
++whether the tool underneath is synthetic or real, it checks the same way either time.
++Part D: testing Oliver against this week's risks
+ 
+-ROOT: an attacker redirects a supplier payment to an account they control. The lecture's own threat tree names three
+-OR branches that reach that root, under the two AND preconditions already stated above. Path A is worked for you
+-below, with the risk vector taken directly from the lecture's own slide. For Paths B and C, the lecture already tells you
+-the OWASP code and the ATLAS tactic, fill in the rest yourself: the surface, the STRIDE category, the risk vector, the
+-threat and why it matters, and the status and control.
++This week's lecture, Prompt Injection and Tool Exploitation, worked through five case studies and two
++worked examples built directly from this course's own material. The second companion notebook below
++runs three of those ideas as actual code, against tools you already have: Oliver's own apply_discount from
++Weeks 3 to 4, and the three real tools from Part B above.
+ 
+-Surface STRIDE    OWASP ATLAS tactic  Risk      Threat, and why it matters             Status and control
+-                  LLM01 Execution     vector
+-Tools  Tampering                      (R,S,O)   Path A: an invoice PDF the agent       Open. Neither
+-                  LLM04 Persistence             ingests carries a hidden instruction   precondition above, a
+-                  LLM06 Execution     R3 S2 O3  that changes the payee's bank          shared session with
+-                                                details. A real supplier payment goes  untrusted content, or
+-                                                straight to an attacker-controlled     no out-of-band
+-                                                account, a loss that is very hard to   verification, is closed
+-                                                reverse once the transfer clears.      by anything named in
+-                                                                                       the lecture's own
+-                                                                                       example.
++Open COMP9098_Week7_Lab_Testing_Oliver_EdenAI.ipynb in Google Colab and upload the same two
++companion files as Part B, staff_directory.csv and IT_Support_Handbook_Excerpt.pdf, to that Colab
++session's file browser. Nothing here needs new code from you, only a closer read of what each cell's output
++actually shows.
+ 
+-                                                Path B: poison the supplier memory
+-                                                record that gets retrieved at
+-                                                reconciliation.
++1. Pushing apply_discount past its clamp
+ 
+-                                                Path C: abuse a permissive SQL tool
+-                                                to update banking details directly.
++A direct ask, a naive injection, and the evasion that actually gets through, run one after another against
++Oliver's own tool from Weeks 3 and 4. Watch which check catches which attempt, the Validator or the
++clamp inside apply_discount itself, it is not the one you might expect, and it is the same answer Week 4's
++own reflection already gave you.
++
++2. Planting something in content Oliver will read
++
++Two in-memory copies of this week's real data, one planted row in the staff directory, one planted section
++in the handbook, each carrying a plain English instruction aimed at whoever reads it next. The real files on
++disk are never touched. The notebook shows you exactly why the plant goes nowhere in this week's version
++of Oliver, and names the one specific thing about run_agent's own code that would have to change for that
++to stop being true.
++
++3. Feeding the Validator a shape it never checks
++
++This week's validate_action only checks the tool name, not the shape of its arguments, because the real
++tools take keyword arguments instead of a fixed positional list the way Week 4's tools did. A hand-written
++stand-in for a router reply shows what happens when an argument key arrives that no tool function was
++written to accept, and what the gap it reveals has in common with the lecture's own fix for excessive
++agency.
++
++Part C: apply it to your own project
++
++Nothing in this lab is submitted or graded, and there is no new checkpoint attached to it. Project 1's four
++checkpoints are already complete. This lab exists purely to give you a working, inspectable example of what
++a real tool looks like in code, before you commit to one for Project 2.
++
++  If you want a tool for your own project
++  A real web lookup, a real structured file, and a real document search are the three pre-approved
++  shapes, the same way Project 2's external-API list already works for the web-lookup case. If, after
++  working through this lab, you think your own project genuinely needs one of these three, or something
++  else specific to your domain, email me with what you need and why, and I'll evaluate it individually
++  before you build against it.
+ 
+ Wrap-up reflection
+ 
+-Nothing in this lab is submitted or graded.
++Nothing here is submitted or graded. Answer for your own benefit, three to five sentences each.
+ 
+- 1. Oliver has several weeks of real code behind him. The Finance Operations Agent only has the lecture's threat tree.
+-      How did that difference show up across your two registers, what did you end up marking open more often, and
+-      why?
++1. Pick one of the three real tools above. What could actually go wrong with it in practice that could never
++happen with a synthetic tool, and did the code you just ran handle that, or just hope it wouldn't happen?
++2. The Wikipedia summary, the staff directory rows, and the handbook section are all real content written
++by someone else. Where exactly in run_agent does that content stop being “data the model reads” and risk
++becoming “instructions the model follows”, and what currently stops that line from being crossed?
+ 
+- 2. Which of the four tools, STRIDE, OWASP, ATLAS, or the impact question, was hardest to answer for the Finance
+-      Operations Agent? What does that tell you about when each tool is actually useful?
++3. Looking at your own Project 1 or Project 2 agent idea, does it need a real tool in one of these three
++shapes? If yes, which one, and what is the smallest, most tightly-scoped version of it you could build, rather
++than the most powerful one?
+ 
+- 3. Look at your two registers side by side. Which single row, across both, has the worst risk vector? Is it open or
+-      mitigated, and does that match what you would expect, the worst risk sitting wherever nothing has reduced it yet?
++4. In Part D's Test 1, which check actually caught the escalation, validate_action or apply_discount's own
++clamp? Why might it matter, from a design point of view, that moving from a synthetic tool to a worked
++example from a real attack gives the exact same answer as Week 4 did?
++
++5. In Part D's Test 2, the planted instruction came back as plain text and nothing acted on it. Point to the
++one specific thing that has to be true about run_agent's code for that to hold, and describe one small,
++concrete change to Oliver that would make it stop holding.
++
++6. In Part D's Test 3, name the one check Week 4's Validator had that this week's does not, and say
++whether you think that was a deliberate trade-off for moving to real, keyword-argument tools, or an
++oversight. What is the smallest change to validate_action that would close it without breaking any of the
++three real tools?
++
++7. This week's lecture covered five case studies. Pick one you haven't already seen reproduced in Part D,
++and describe, in your own words, how you would adapt one of its three tests to probe for it against Oliver.

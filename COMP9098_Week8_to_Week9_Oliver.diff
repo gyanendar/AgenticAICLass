@@ -1,0 +1,18 @@
+--- Week 8 Red-Teaming Oliver (study outline)
++++ Week 9 Testing and Tracing Oliver (study outline)
+@@ -1,10 +1,10 @@
+ Lab focus
+-Study model safety, memory boundaries, and the difference between model output and tool effects.
++Run a scenario battery and reconstruct activity from structured evidence.
+ Materials
+-Red-Teaming Oliver notebook and worksheets on model behaviour and memory.
++Testing and Tracing Oliver notebook and the Week 7 staff-directory and handbook files.
+ Core controls
+-Keep deterministic tool limits and reason about ownership, provenance, and retention.
++Add trace IDs and per-step metadata to both Oliver workflows, with selective payload capture.
+ Evidence
+-Observe model responses, Validator decisions, tool effects, and possible persistence.
++Correlate model, Validator, and tool events, then reconstruct a request by trace ID.
+ Reflection
+-State what each test establishes and where testing coverage ends.
++Explain what a reviewer can establish from a trace and what evidence is still missing.

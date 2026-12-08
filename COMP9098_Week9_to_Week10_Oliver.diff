@@ -1,0 +1,18 @@
+--- Week 9 Testing and Tracing Oliver (study outline)
++++ Week 10 Finalizing Oliver (study outline)
+@@ -1,10 +1,10 @@
+ Lab focus
+-Run a scenario battery and reconstruct activity from structured evidence.
++Use tests and traces to justify controls, assign accountability, and document remaining risks.
+ Materials
+-Testing and Tracing Oliver notebook and the Week 7 staff-directory and handbook files.
++Finalizing Oliver handout and notebook, with a worked register and governance statement.
+ Core controls
+-Add trace IDs and per-step metadata to both Oliver workflows, with selective payload capture.
++Reuse that trace layer, then add a response egress scan and within-session memory.
+ Evidence
+-Correlate model, Validator, and tool events, then reconstruct a request by trace ID.
++Reconstruct the egress decision and use it to update the threat register and assurance claims.
+ Reflection
+-Explain what a reviewer can establish from a trace and what evidence is still missing.
++Name who reviews a finding, when it escalates, and what risk remains after the control.

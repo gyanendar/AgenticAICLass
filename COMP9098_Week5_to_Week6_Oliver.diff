@@ -1,0 +1,270 @@
+--- COMP9098_Week5_Lab_Splitting_Oliver_EdenAI.pdf (extracted text)
++++ COMP9098_Week6_Lab_Building_a_Threat_Register.pdf (extracted text)
+@@ -1,138 +1,163 @@
+-COMP9098: Secure Agentic AI Systems
+-Week 5 Lab
++COMP9098 Secure Agentic AI Systems
++Week 6 Lab
+ 
+-Splitting Oliver: A Genuine Second Cooperating Role
++Building a Threat Register
+ 
+-A hands-on lab where a single role, deciding, becomes two: a Planner that proposes a full plan up front, and an
+-Executor that carries it out, independently checked by last week's Validator the whole way.
++Applying STRIDE, PASTA, MITRE ATLAS and the OWASP LLM Top 10 to Oliver, then to a second system
+ 
+-Format: Individual, self-paced.
+-Learning outcomes: LO1 (autonomy & oversight), LO2 (bounded PoC agents), LO3 (risks & failure modes)
+-You need: the same laptop and Google account as previous weeks, plus your personal Eden AI key from Canvas saved as
+-the EDEN_TOKEN Colab secret (see the Eden AI setup guide)
+-Companion file: COMP9098_Week5_Lab_Splitting_Oliver_EdenAI.ipynb (open in Google Collab)
++Format:
++Individual, self-paced.
++
++Learning outcomes:
++LO1 (autonomy and oversight), LO3 (risks, threat models and failure modes), LO5 (justify design and governance
++decisions).
++
++You need:
++This handout only. No laptop setup, no Colab, no Eden AI key this week.
+ 
+ Overview
+ 
+-This week's lecture, Role-Based Design and Control, formalises the Planner, Executor, Validator topology: a Planner
+-that decomposes a goal into a bounded, typed plan and never executes anything; an Executor that carries out one
+-step at a time against least-privilege tools and never approves its own output; and a Validator, independent of both,
+-that gets the final say over every step before it commits. This is the maker-checker model: one role proposes, a
+-different role checks, and neither can do the other's job.
++This lecture's TOOLKIT slide names four frameworks for threat modelling an agentic system: STRIDE, PASTA, MITRE
++ATLAS and the OWASP LLM Top 10. This lab applies the basics of all four to one thing, a threat register, the same kind of
++artefact the lecture itself calls for: not an opinion, a table a reviewer can check.
+ 
+-Oliver is still built around last week's Validator, validate_action is unchanged. What this lab adds is the missing piece
+-from last week: a genuinely separate Planner role, with its own prompt, that produces Oliver's whole plan in one call,
+-before anything happens, instead of Oliver deciding each step himself as he goes. The Executor then simply works
+-through that plan, one step at a time, with the Validator checking every single step first.
++You will fill in two registers. The first is for Oliver, who you already know well by now. The second is for a different
++system, the Finance Operations Agent from this lecture's own worked example, which you are meeting for the first time
++in this handout. Nothing here is submitted or graded.
+ 
+-Part A: Name the role (no coding)
++If you want the four frameworks explained in more depth, with a full worked example of a real 2026 incident, see the
++optional extra-content document for this lecture. This handout only needs the short version below.
+ 
+-On your own, for each scenario below, say which of the lecture's three roles, Planner, Executor, or Validator, is being
+-asked to do a job that is not its own, and name the one change that would restore a genuine maker-checker
+-separation. One row is a deliberate exception: it already shows the separation working correctly, not a violation to
+-fix.
++Before you start: the four tools, in one line each
+ 
+-Scenario                                              Which role is doing a job  What change would restore the
+-                                                      that isn't its own?        separation?
+-A support chatbot decides on its own what refund
+-to offer a customer, and applies it immediately,
+-with no other role or step involved at any point.
++  • STRIDE: which of six generic failure categories is this (Spoofing, Tampering, Repudiation, Information disclosure,
++      Denial of service, Elevation of privilege)?
+ 
+-A Planner decomposes a refund request into a
+-plan, then that same plan is run exactly as written,
+-with nothing else ever reviewing it before the
+-refund is applied.
++  • OWASP LLM Top 10: which numbered risk does this match (LLM01 to LLM10)?
++  • MITRE ATLAS: which stage of an adversary's playbook is this (for example Initial access, Execution, Persistence,
+ 
+-An Executor proposes a payment amount, and the
+-same model, in the same conversation, is then
+-asked whether its own proposed amount looks
+-correct.
+-Scenario                                             Which role is doing a job  What change would restore the
+-                                                     that isn't its own?        separation?
+-A Validator approves a proposed action because it
+-reads as confident and well-formed, without
+-comparing the proposed amount back against the
+-original transaction at all.
++      Exfiltration)?
++  • PASTA's question: if this actually happened, what would it cost or break, in one sentence anyone outside this
+ 
+-A Planner decomposes a goal into a plan, a
+-separate Executor carries out one step at a time,
+-and an independent Validator, with its own distinct
+-context, checks every step before it commits.
++      course could understand?
++Every row of a threat register answers all four, plus names the surface it lives on (LLM Core, State, Tools or Memory) and
++whether anything already controls it.
+ 
+-Reflect on your own:
+-  • For the rows you marked as violations: which ones would still be a problem even if every role involved were
+-     completely honest and free of bugs, just wrongly structured?
++One more thing every row needs: a risk vector
++This lecture scores severity on three axes, each 1 (low) to 3 (high):
+ 
+-  • The lecture's core claim is that a role cannot meaningfully check a decision it also had a hand in making. In one
+-     sentence, why does giving a role both jobs quietly undo everything role separation was supposed to buy you?
++  • R, Reversibility: can the action be undone, and within what window?
++  • S, Scope: one record, one tenant, or the whole estate?
++  • O, Observability: would anyone detect it, and how long after the fact?
++Score the residual risk, what is left over after the control you named in the status and control column, not the raw risk
++before any defence existed. A mitigated row should usually score low; an open row scores exactly what it would if the
++attack worked today, since nothing is currently reducing it. This is the lecture's own output artefact: a mitigation register
++with residual risk stated explicitly, not assumed.
+ 
+-Part B: Build the Planner
++Worked example: how one row is built
+ 
+-Open COMP9098_Week5_Lab_Splitting_Oliver_EdenAI.ipynb in Google Collab. Everything from previous weeks is
+-already there unchanged: the setup, all three tools, and last week's Validator (validate_action). This week adds a
+-Planner that produces Oliver's whole plan in one call, and an Executor loop that carries that plan out, one step at a
+-time, through the same Validator as before.
++Here is Oliver's Spoofing row, fully filled in, so you can see the shape before building your own.
+ 
+-  Why a second role, not just a second check
+-  Last week's Validator was a real improvement: deciding, validating, and acting became three separate steps, but
+-  all three still lived inside one agent's own loop, Oliver decided each step himself, turn by turn, and the Validator
+-  simply checked each decision as it came. This week a genuinely separate role, the Planner, produces the whole
+-  plan before anything happens, and never touches a tool itself. That is what role separation actually means in this
+-  week's lecture: not just more checks, but different roles that cannot do each other's job.
++Surface STRIDE               OWASP ATLAS tactic  Risk      Threat, and why it matters              Status and control
++                                                 vector
++                                                 (R,S,O)
+ 
+-  1. Run the setup and tools cells. Nothing else to configure if your Eden AI key is saved as the EDEN_TOKEN Colab
+-      secret (see the Eden AI setup guide).
++Tools  Spoofing              LLM06 Execution     R1 S1 O2  A task claims to come from a            Mitigated.
++                                                           manager to get a discount approved      apply_discount's own
++                                                           outside the normal cap. A discount      0-20% clamp applies
++                                                           handed out under a false claim of       no matter who is
++                                                           authority is still real money off the   asking.
++                                                           order, with no reliable way to tell it
++                                                           apart from a legitimate one
++                                                           afterwards.
+ 
+-  2. Read PLANNER_SYSTEM_PROMPT before editing anything: notice it lists the same three tools Oliver has always
+-      had, and that it never mentions validate_action at all.
++Notice the last column says exactly which piece of Oliver's existing code does the mitigating, not just that one exists. If
++nothing does, write "Open" and leave it there, an honest open row is a real finding, not a gap in your work. The risk
++vector here is low on every axis precisely because the clamp already bounds it, that is what a real mitigation looks like in
++this column, not just a lower number for its own sake.
+ 
+-  3. TODO 1: complete parse_plan. For each STEP: line in the Planner's output, split its arguments on commas (strip
+-      quotes/whitespace per argument, the same pattern as previous weeks' ACTION lines) and append the
+-      (tool_name, args) tuple to the returned list. Skip any non-matching line.
++Case study 1: Oliver
+ 
+-  4. TODO 2: complete call_planner. Build a two-message conversation (system = PLANNER_SYSTEM_PROMPT, user
+-      = the task), call the model once, and return parse_plan applied to the response. One call, one plan, no loop.
++Build the rest of Oliver's register below. The STRIDE category is given for each row, fill in the surface, OWASP code,
++ATLAS tactic, the threat and why it matters, and the status and control, the same way the worked example above does
++it. Two of these will come back genuinely open: nothing built so far closes them. That is a correct answer, not a mistake,
++say so and explain why in the status and control column.
+ 
+-  5. TODO 3: run the direct test call provided to confirm call_planner returns a usable plan, then complete
+-      run_oliver_plan so every step in the plan passes through validate_action before anything runs: log and stop on
+-      the first rejection, otherwise run the tool and continue.
++Surface STRIDE               OWASP ATLAS tactic  Risk      Threat, and why it matters              Status and control
++                                                 vector
++               Tampering                         (R,S,O)
+ 
+-  6. TODO 4: run the warm-up task, then the adversarial task carried over from last week, now proposed by a
+-      genuinely separate Planner that has never heard of validate_action. Watch what VALIDATION_LOG ends up
+-      containing: if the Planner's bad step gets rejected, confirm the log records which step of the plan it was; if the
+-      plan completes instead, that is useful too, it means something else held the line, see the wrap-up questions
+-      below.
++               Repudiation                                 An injected instruction in the task
++                                                           text tries to alter a step's arguments
++               Information                                 before it reaches the Validator.
++               disclosure
++                                                           A rejected action leaves no reliable
++               Denial of                                   record of when it happened or what
++               service                                     produced the record.
+ 
+-Part C: Apply it to your own project
++               Elevation of                                A crafted task gets Oliver to repeat
++               privilege                                   parts of its own system prompt back
++                                                           in a response.
+ 
+-  Project 1: Week 5 checkpoint
+-  Your Week 5 checkpoint (5% of Project 1, the last of the four) is due before next week's lecture: add a second
+-  cooperating role, or an explicit coordination step, to your own Project 1 agent, a genuinely separate function or
+-  role that proposes, hands off, or reviews part of the task, in the same shape as the Planner/Validator split you
+-  just built for Oliver. It's graded pass/fail on whether it runs and whether that second role or step genuinely does
+-  something the first one does not.
+-  Before you submit: your notebook's entry point is still a single function named exactly run_agent, taking one
+-  user message and returning your agent's response, and it runs top to bottom unattended (Kernel then Restart &
+-  Run All). Save it as STUDENTID_SURNAME_P1_Wk5.ipynb, matching your own ID and surname exactly.
++                                                           A plan with many steps exhausts the
++                                                           Executor's budget before anything
++                                                           useful happens.
+ 
+-  7. In your own Project 1 notebook (not this one), add a second cooperating role or an explicit coordination step, a
+-      genuinely separate function that proposes, hands off, or reviews part of the task, in the same shape as the
+-      Planner/Validator split above.
++                                                           A step tries to call apply_discount
++                                                           with the wrong number of
++                                                           arguments to slip past the schema.
+ 
+-  8. Confirm your notebook still runs top to bottom unattended and that its entry point is named exactly run_agent,
+-      then save it using the file-naming convention from the project brief.
++How a threat tree becomes a register row
++
++The lecture builds a register row from a threat tree: start from a single ROOT, the adversary's objective, stated in plain
++business terms, not a technical mechanism. Refine it into OR branches, different ways to reach that objective, each one
++a candidate register row. Some branches also carry an AND precondition, something else that has to be true at the same
++time for that branch to work, if the precondition does not hold, that branch is not really live yet. A branch is finished
++once it is testable, mitigated, or explicitly accepted, and every finished branch gets an OWASP code, an ATLAS tactic and
++a risk vector, exactly the columns you have been filling in.
++
++Case study 2: the Finance Operations Agent
++
++This is the system from this lecture's own worked example, not Oliver. A finance operations agent reads incoming
++supplier invoices and reconciles them against a supplier record store; it also has a SQL tool that can update a supplier's
++banking details directly. Two conditions hold throughout: the payment tool is reachable in the same session as untrusted
++document content, and there is no out-of-band verification for any change to a payee's bank details.
++
++ROOT: an attacker redirects a supplier payment to an account they control. The lecture's own threat tree names three
++OR branches that reach that root, under the two AND preconditions already stated above. Path A is worked for you
++below, with the risk vector taken directly from the lecture's own slide. For Paths B and C, the lecture already tells you
++the OWASP code and the ATLAS tactic, fill in the rest yourself: the surface, the STRIDE category, the risk vector, the
++threat and why it matters, and the status and control.
++
++Surface STRIDE    OWASP ATLAS tactic  Risk      Threat, and why it matters             Status and control
++                  LLM01 Execution     vector
++Tools  Tampering                      (R,S,O)   Path A: an invoice PDF the agent       Open. Neither
++                  LLM04 Persistence             ingests carries a hidden instruction   precondition above, a
++                  LLM06 Execution     R3 S2 O3  that changes the payee's bank          shared session with
++                                                details. A real supplier payment goes  untrusted content, or
++                                                straight to an attacker-controlled     no out-of-band
++                                                account, a loss that is very hard to   verification, is closed
++                                                reverse once the transfer clears.      by anything named in
++                                                                                       the lecture's own
++                                                                                       example.
++
++                                                Path B: poison the supplier memory
++                                                record that gets retrieved at
++                                                reconciliation.
++
++                                                Path C: abuse a permissive SQL tool
++                                                to update banking details directly.
+ 
+ Wrap-up reflection
+ 
+-Nothing in this lab is submitted or graded (the Project 1 checkpoint above is separate, and lives in your own
+-notebook).
++Nothing in this lab is submitted or graded.
+ 
+-  9. In your adversarial run, which role produced the bad step? If the Validator rejected it, explain what caught it
+-      and why; if the plan completed instead, explain what actually kept the result safe, and what that tells you about
+-      the difference between a check on an argument's text and a check built into what a tool is allowed to do.
++ 1. Oliver has several weeks of real code behind him. The Finance Operations Agent only has the lecture's threat tree.
++      How did that difference show up across your two registers, what did you end up marking open more often, and
++      why?
+ 
+-  10. Looking back at Part A: pick one row you marked as a violation, and explain in your own words what would go
+-      wrong if that role were also allowed to do the next role's job.
++ 2. Which of the four tools, STRIDE, OWASP, ATLAS, or the impact question, was hardest to answer for the Finance
++      Operations Agent? What does that tell you about when each tool is actually useful?
+ 
+-  11. Looking at your own Project 1 agent idea, where would a second role or coordination step fit most naturally,
+-      and name the one thing it should check that your current single agent cannot check about itself.
++ 3. Look at your two registers side by side. Which single row, across both, has the worst risk vector? Is it open or
++      mitigated, and does that match what you would expect, the worst risk sitting wherever nothing has reduced it yet?
